@@ -1,3 +1,9 @@
+<!-- terminal-header:start -->
+<p align="center"><img src="assets/banner.svg" alt="Log-Lens: Finds attacks in SSH and web server logs, and explains each one" width="100%"></p>
+
+<p align="center"><a href="https://devadd2105-max.github.io/Log-Lens/"><b>Project page</b></a> · <a href="https://devadd2105-max.github.io/Log-Lens/#run">Run it</a> · <a href="https://devadd2105-max.github.io/">Portfolio</a> · Built by Balamurugan <b>Devadarshan</b></p>
+<!-- terminal-header:end -->
+
 # Log-Lens
 
 Log-Lens reads SSH sign-in logs and web server access logs, finds attacks, and explains each one with its MITRE ATT&CK technique and a next step. It runs on Python 3.10+ with no other packages.

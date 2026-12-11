@@ -1,0 +1,52 @@
+{
+  "name": "Log-Lens",
+  "slug": "log-lens",
+  "repo": "devadd2105-max/Log-Lens",
+  "tagline": "Finds attacks in SSH and web server logs, and explains each one.",
+  "banner_tagline": "Finds attacks in SSH and web server logs, and explains each one",
+  "summary": "Log-Lens reads SSH sign-in logs and web server access logs, finds attacks, and explains each one with its MITRE ATT&CK technique and a next step. It runs on Python 3.10+ with no other packages.",
+  "chips": ["T1110.001", "T1110.003", "T1078", "T1190", "T1595.002", "Python stdlib"],
+  "stats": [
+    {"value": "0", "label": "false alarms across all five techniques", "note": "10 days not used to write the rules"},
+    {"value": "100/110", "label": "attacks caught", "note": "the 10 missed are the slow guesser"},
+    {"value": "6 of 16", "label": "hand-written evasions caught", "note": "the honest weak spot"},
+    {"value": "0", "label": "packages needed beyond Python"}
+  ],
+  "sections": [
+    {"id": "finds", "title": "what it finds", "blocks": [
+      {"type": "table", "head": ["Technique", "What Log-Lens looks for"], "rows": [
+        ["[T1110.001](https://attack.mitre.org/techniques/T1110/001/) Password guessing", "10 or more failed SSH sign-ins from one address within 10 minutes, aimed at 3 accounts or fewer"],
+        ["[T1110.003](https://attack.mitre.org/techniques/T1110/003/) Password spraying", "Failed sign-ins for 8 or more different accounts from one address within 30 minutes"],
+        ["[T1078](https://attack.mitre.org/techniques/T1078/) Valid accounts", "A successful sign-in from an address that failed 5 or more times since its last good sign-in (marked high)"],
+        ["[T1190](https://attack.mitre.org/techniques/T1190/) Exploit public-facing application", "Requests carrying SQL injection, path traversal or command injection, decoded up to three times so double-encoding does not hide them"],
+        ["[T1595.002](https://attack.mitre.org/techniques/T1595/002/) Vulnerability scanning", "A known scanner's user agent, or 20+ requests in 5 minutes of which at least half were for missing pages"]]}
+    ]},
+    {"id": "results", "title": "results", "blocks": [
+      {"type": "p", "text": "Scored on 10 simulated days (days 40 to 49) that were not used while writing the rules. Each day has about 6,700 web requests and 500 SSH log lines of normal activity, with nine attacks added. Full report: [reports/evaluation.md](https://github.com/devadd2105-max/Log-Lens/blob/main/reports/evaluation.md)."},
+      {"type": "table", "head": ["Technique", "Caught", "False alarms", "Missed"], "num": [1, 2, 3], "rows": [
+        ["T1078 Valid accounts", "10", "0", "0"],
+        ["T1110.001 Password guessing", "20", "0", "10"],
+        ["T1110.003 Password spraying", "10", "0", "0"],
+        ["T1190 Web exploitation", "40", "0", "0"],
+        ["T1595.002 Scanning", "20", "0", "0"]]},
+      {"type": "p", "text": "The 10 missed guessing attacks are the slow one: one guess every 5 minutes for 4 hours. It never crosses the 10-in-10-minutes line, which is the point of attacking slowly."}
+    ]},
+    {"id": "limits", "title": "honest limits", "blocks": [
+      {"type": "log", "items": [
+        {"tag": "warn", "label": "LIMIT", "text": "**The simulator and the rules share a blind spot.** On 16 hand-written evasions the rules catch **6**: comment-padded `UNION/**/SELECT`, `||` string tricks, `LIKE`, stacked `EXEC` and newline command injection all get through."},
+        {"tag": "warn", "label": "LIMIT", "text": "**Signatures also flag harmless text.** Of 10 hand-written harmless searches, **4** were flagged, including `union select tutorial`."},
+        {"tag": "info", "label": "FIXED", "text": "Days 20 to 29 showed a staff member who mistyped twice in an hour being flagged as a compromised account. The rule now counts only failures since that address's last good sign-in, and the results above come from days that were not looked at before the change."},
+        {"tag": "warn", "label": "LIMIT", "text": "Only GET query strings are logged by web servers, so payloads in POST bodies or headers are invisible here. A shared address can look like spraying."}]}
+    ]},
+    {"id": "run", "title": "run it", "blocks": [
+      {"type": "code", "lines": [
+        "$ python -m loglens simulate --day 3 --out samples",
+        "$ python -m loglens scan --auth samples/auth.log --web samples/access.log",
+        "$ python -m loglens scan --auth /var/log/auth.log --json",
+        "$ python -m loglens evaluate --report reports/evaluation.md",
+        "$ python -m unittest discover -s tests"]},
+      {"type": "log", "items": [
+        {"tag": "ok", "label": "SAFE", "text": "Log-Lens only reads files. Every address in the simulator comes from ranges reserved for documentation or private networks, and no attack traffic is ever sent anywhere."}]}
+    ]}
+  ]
+}

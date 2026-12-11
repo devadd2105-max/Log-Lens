@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log-Lens: Finds attacks in SSH and web server logs, and explains each one.</title>
+<meta name="description" content="Log-Lens reads SSH sign-in logs and web server access logs, finds attacks, and explains each one with its MITRE ATT&amp;CK technique and a next step. It runs on Python 3.10+ with no other packages.">
+<meta name="author" content="Balamurugan Devadarshan">
+<meta name="theme-color" content="#060b1f">
+<meta property="og:title" content="Log-Lens: Finds attacks in SSH and web server logs, and explains each one.">
+<meta property="og:description" content="Log-Lens reads SSH sign-in logs and web server access logs, finds attacks, and explains each one with its MITRE ATT&amp;CK technique and a next step. It runs on Python 3.10+ with no other packages.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/terminal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="who" href="https://devadd2105-max.github.io/"><span class="logo">BD</span><span><b>devadarshan</b>@sec:~/log-lens</span></a>
+  <nav class="nav" aria-label="On this page"><a href="#finds">what it finds</a><a href="#results">results</a><a href="#limits">honest limits</a><a href="#run">run it</a></nav>
+</div></header>
+<main id="main" class="wrap">
+  <div class="term">
+    <div class="tb" aria-hidden="true"><i></i><i></i><i></i><span>~/log-lens — bash</span></div>
+    <div class="body">
+      <p class="prompt" aria-hidden="true"><b>$</b> ./log-lens --about<span class="cursor"></span></p>
+      <h1>Log-Lens</h1>
+      <p class="tagline">Finds attacks in SSH and web server logs, and explains each one.</p>
+      <p class="summary">Log-Lens reads SSH sign-in logs and web server access logs, finds attacks, and explains each one with its MITRE ATT&amp;CK technique and a next step. It runs on Python 3.10+ with no other packages.</p>
+      <ul class="chips" aria-label="ATT&amp;CK techniques and tools"><li>T1110.001</li><li>T1110.003</li><li>T1078</li><li>T1190</li><li>T1595.002</li><li>Python stdlib</li></ul>
+      <div class="actions">
+        <a class="btn pri" href="https://github.com/devadd2105-max/Log-Lens">View the code</a>
+        <a class="btn sec" href="#run">Run it</a>
+      </div>
+    </div>
+  </div>
+  <ul class="stats" aria-label="Key results"><li class="stat"><div class="v">0</div><div class="l">false alarms across all five techniques</div><div class="n">10 days not used to write the rules</div></li><li class="stat"><div class="v">100/110</div><div class="l">attacks caught</div><div class="n">the 10 missed are the slow guesser</div></li><li class="stat"><div class="v">6 of 16</div><div class="l">hand-written evasions caught</div><div class="n">the honest weak spot</div></li><li class="stat"><div class="v">0</div><div class="l">packages needed beyond Python</div></li></ul>
+  <section id="finds" aria-labelledby="h-finds"><h2 id="h-finds">what it finds</h2><div class="tbl"><table><thead><tr><th scope="col">Technique</th><th scope="col">What Log-Lens looks for</th></tr></thead><tbody><tr><td><a href="https://attack.mitre.org/techniques/T1110/001/">T1110.001</a> Password guessing</td><td>10 or more failed SSH sign-ins from one address within 10 minutes, aimed at 3 accounts or fewer</td></tr><tr><td><a href="https://attack.mitre.org/techniques/T1110/003/">T1110.003</a> Password spraying</td><td>Failed sign-ins for 8 or more different accounts from one address within 30 minutes</td></tr><tr><td><a href="https://attack.mitre.org/techniques/T1078/">T1078</a> Valid accounts</td><td>A successful sign-in from an address that failed 5 or more times since its last good sign-in (marked high)</td></tr><tr><td><a href="https://attack.mitre.org/techniques/T1190/">T1190</a> Exploit public-facing application</td><td>Requests carrying SQL injection, path traversal or command injection, decoded up to three times so double-encoding does not hide them</td></tr><tr><td><a href="https://attack.mitre.org/techniques/T1595/002/">T1595.002</a> Vulnerability scanning</td><td>A known scanner's user agent, or 20+ requests in 5 minutes of which at least half were for missing pages</td></tr></tbody></table></div></section><section id="results" aria-labelledby="h-results"><h2 id="h-results">results</h2><p>Scored on 10 simulated days (days 40 to 49) that were not used while writing the rules. Each day has about 6,700 web requests and 500 SSH log lines of normal activity, with nine attacks added. Full report: <a href="https://github.com/devadd2105-max/Log-Lens/blob/main/reports/evaluation.md">reports/evaluation.md</a>.</p><div class="tbl"><table><thead><tr><th scope="col">Technique</th><th scope="col">Caught</th><th scope="col">False alarms</th><th scope="col">Missed</th></tr></thead><tbody><tr><td>T1078 Valid accounts</td><td class="num">10</td><td class="num">0</td><td class="num">0</td></tr><tr><td>T1110.001 Password guessing</td><td class="num">20</td><td class="num">0</td><td class="num">10</td></tr><tr><td>T1110.003 Password spraying</td><td class="num">10</td><td class="num">0</td><td class="num">0</td></tr><tr><td>T1190 Web exploitation</td><td class="num">40</td><td class="num">0</td><td class="num">0</td></tr><tr><td>T1595.002 Scanning</td><td class="num">20</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div><p>The 10 missed guessing attacks are the slow one: one guess every 5 minutes for 4 hours. It never crosses the 10-in-10-minutes line, which is the point of attacking slowly.</p></section><section id="limits" aria-labelledby="h-limits"><h2 id="h-limits">honest limits</h2><ul class="log"><li><span class="tag warn">LIMIT</span><span><strong>The simulator and the rules share a blind spot.</strong> On 16 hand-written evasions the rules catch <strong>6</strong>: comment-padded <code>UNION/**/SELECT</code>, <code>||</code> string tricks, <code>LIKE</code>, stacked <code>EXEC</code> and newline command injection all get through.</span></li><li><span class="tag warn">LIMIT</span><span><strong>Signatures also flag harmless text.</strong> Of 10 hand-written harmless searches, <strong>4</strong> were flagged, including <code>union select tutorial</code>.</span></li><li><span class="tag info">FIXED</span><span>Days 20 to 29 showed a staff member who mistyped twice in an hour being flagged as a compromised account. The rule now counts only failures since that address's last good sign-in, and the results above come from days that were not looked at before the change.</span></li><li><span class="tag warn">LIMIT</span><span>Only GET query strings are logged by web servers, so payloads in POST bodies or headers are invisible here. A shared address can look like spraying.</span></li></ul></section><section id="run" aria-labelledby="h-run"><h2 id="h-run">run it</h2><pre><code><span class="p">$ </span>python -m loglens simulate --day 3 --out samples
+<span class="p">$ </span>python -m loglens scan --auth samples/auth.log --web samples/access.log
+<span class="p">$ </span>python -m loglens scan --auth /var/log/auth.log --json
+<span class="p">$ </span>python -m loglens evaluate --report reports/evaluation.md
+<span class="p">$ </span>python -m unittest discover -s tests</code></pre><ul class="log"><li><span class="tag ok">SAFE</span><span>Log-Lens only reads files. Every address in the simulator comes from ranges reserved for documentation or private networks, and no attack traffic is ever sent anywhere.</span></li></ul></section>
+</main>
+<footer><div class="wrap">
+  <span>Built by Balamurugan <b>Devadarshan</b></span>
+  <span><a href="https://devadd2105-max.github.io/">Portfolio</a> · <a href="https://github.com/devadd2105-max/Log-Lens">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>
